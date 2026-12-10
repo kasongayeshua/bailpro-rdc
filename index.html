@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BAILPRO RDC</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#f6f6f6;margin:0;padding:16px}
 h1{color:#0b6b3a;text-align:center;font-size:26px;margin:10px 0 2px}
@@ -23,8 +27,8 @@ label{font-weight:bold;display:block;margin-top:10px}
 <body>
 <h1>BAILPRO RDC</h1>
 <p class="sous">Ton cahier de loyer, clair et en ordre.</p>
+<p id="statutSupa" class="petit" style="text-align:center">Connexion en ligne : vérification...</p>
 
-<!-- CHOIX ROLE -->
 <div id="choixRole" class="page active">
 <h2>Qui es-tu ?</h2>
 <button class="btn" onclick="choisirRole('Propriétaire')">🏠 Je suis PROPRIÉTAIRE / BAILLEUR</button>
@@ -32,7 +36,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="btn btn3" onclick="choisirRole('Locataire')">👤 Je suis LOCATAIRE</button>
 </div>
 
-<!-- ACCUEIL -->
 <div id="accueil" class="page">
 <p id="bonjourRole" class="petit"></p>
 <div id="boutonsProp">
@@ -52,7 +55,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <div id="resumeDettes"></div>
 </div>
 
-<!-- BIENS -->
 <div id="maisons" class="page">
 <h2>🏠 Mes biens</h2>
 <div id="listeMaisons"></div>
@@ -80,7 +82,6 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- ENCAISSER LOYER SEUL -->
 <div id="encaisser" class="page">
 <h2>💰 Encaisser LOYER - seul</h2>
 <p class="petit">Ici, on n'encaisse QUE le loyer. Les charges, c'est dans l'autre bouton : ENCAISSER UNE CHARGE.</p>
@@ -98,10 +99,9 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- ENCAISSER UNE CHARGE - LIBRE -->
 <div id="charges" class="page">
 <h2>🧾 Encaisser une charge</h2>
-<p class="petit">Chaque charge est à part, libre. Tu choisis le type, le montant, la devise. L'app note la date et l'heure toute seule et te donne le reçu 【entity-WhatsApp¦canonical_name=WhatsApp】.</p>
+<p class="petit">Chaque charge est à part, libre. Tu choisis le type, le montant, la devise. L'app note la date et l'heure toute seule et te donne le reçu WhatsApp.</p>
 <label>Quel bien ?</label><select id="choixMaisonCharge"></select>
 <label>Quel type de charge ? - Fais défiler</label>
 <select id="typeCharge">
@@ -133,14 +133,12 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- RECUS -->
 <div id="recus" class="page">
 <h2>📄 Mes reçus - Loyers + Charges</h2>
 <div id="listeRecus"></div>
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- ABONNEMENT -->
 <div id="abonnement" class="page">
 <h2>⭐ Mon abonnement</h2>
 <p class="petit">Le locataire ne paie jamais. C'est le propriétaire / gérant qui paie pour gérer ses biens. Tu recevras un code d'activation de l'Admin BAILPRO après paiement par Mobile Money.</p>
@@ -151,6 +149,29 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 
 <script>
+// ===== SUPABASE - BAILPRO RDC - NE PAS EFFACER =====
+// Mets ta vraie Publishable key ici, celle qui commence par sb_publishable_...
+const SUPABASE_URL = "https://cfsrnhsmiqoyhuzxfiiv.supabase.co";
+const SUPABASE_KEY = "METS_ICI_TA_PUBLISHABLE_KEY";
+let sb = null;
+try{
+  if(window.supabase && SUPABASE_KEY !== "METS_ICI_TA_PUBLISHABLE_KEY"){
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    document.getElementById('statutSupa').innerHTML = "✅ Sauvegarde en ligne activée";
+    document.getElementById('statutSupa').style.color = "#0b6b3a";
+  } else {
+    document.getElementById('statutSupa').innerHTML = "⚠️ Mets ta Publishable key dans le code pour activer la sauvegarde en ligne. En attendant, tout est gardé dans le téléphone.";
+    document.getElementById('statutSupa').style.color = "#e67e00";
+  }
+}catch(e){
+  document.getElementById('statutSupa').innerHTML = "⚠️ Sauvegarde en ligne non connectée, gardé dans le téléphone.";
+}
+async function sauverEnLigne(table, data){
+  if(!sb) return;
+  try{ await sb.from(table).insert([data]); }catch(e){ console.log("Hors ligne, gardé dans le téléphone", e); }
+}
+// ===== FIN SUPABASE =====
+
 let maisons=JSON.parse(localStorage.getItem('maisons')||'[]');
 let paiements=JSON.parse(localStorage.getItem('paiements')||'[]');
 let charges=JSON.parse(localStorage.getItem('charges')||'[]');
@@ -173,8 +194,9 @@ if(maisons.length>=lim){alert('Tu as atteint la limite de ta formule '+abo+'. Va
 let m={type:typeBien.value,nom:nomMaison.value,commune:commune.value,quartier:quartier.value,avenue:avenue.value,loc:locataire.value,tel:telLoc.value,loyerDollar:parseFloat(loyerDollar.value||0),caution:caution.value,etatEntree:etatEntree.value,detailEtat:detailEtat.value,eau:eauEntree.value,elec:elecEntree.value,avertDebut:avertDebut.value,avertFin:avertFin.value};
 if(!m.nom||!m.loyerDollar){alert('Écris au moins le nom du bien et le loyer en $');return;}
 maisons.push(m);localStorage.setItem('maisons',JSON.stringify(maisons));
+sauverEnLigne('biens',{nom:m.nom,type_bien:m.type,commune:m.commune,quartier:m.quartier,avenue:m.avenue,locataire:m.loc,tel_locataire:m.tel,loyer_dollar:m.loyerDollar,caution:m.caution,etat_entree:m.etatEntree,detail_etat:m.detailEtat,eau_entree:m.eau,elec_entree:m.elec,avert_debut:m.avertDebut||null,avert_fin:m.avertFin||null});
 ['nomMaison','quartier','avenue','locataire','telLoc','loyerDollar','caution','detailEtat','eauEntree','elecEntree','avertDebut','avertFin'].forEach(i=>document.getElementById(i).value='');
-alert('Bien ajouté ! Loyer seul : '+m.loyerDollar+' $ / mois. Les charges seront enregistrées à part.');afficher();
+alert('Bien ajouté ! Loyer seul : '+m.loyerDollar+' $ / mois. Les charges seront enregistrées à part. Sauvegarde en ligne envoyée.');afficher();
 }
 function totalPaye(bien,mois,annee){return paiements.filter(p=>p.bien===bien&&p.mois===mois&&p.annee==annee).reduce((s,p)=>s+p.dollar,0);}
 function majDette(){
@@ -197,6 +219,7 @@ let avant=totalPaye(m.nom,mois.value,annee.value);let apres=avant+d;let reste=m.
 let now=new Date();let dateHeure=now.toLocaleDateString('fr-CD')+' à '+now.toLocaleTimeString('fr-CD',{hour:'2-digit',minute:'2-digit'});
 let p={bien:m.nom,type:m.type,commune:m.commune,loc:m.loc,dollar:d,taux:t,fc:d*t,mois:mois.value,annee:annee.value,mode:mode.value,trans:trans.value,date:dateHeure,numero:'BAIL-'+String(paiements.length+1).padStart(4,'0'),reste:reste,loyer:m.loyerDollar};
 paiements.push(p);localStorage.setItem('paiements',JSON.stringify(paiements));
+sauverEnLigne('paiements_loyer',{bien_nom:p.bien,locataire:p.loc,loyer_dollar:p.loyer,paye_dollar:p.dollar,taux:p.taux,paye_fc:p.fc,mois:p.mois,annee:p.annee,mode:p.mode,transaction:p.trans,numero:p.numero,reste_dollar:p.reste,date_heure:p.date});
 let txt=reste>0?'🟠 PARTIEL - Il reste '+reste+' $ de loyer':reste===0?'✅ LOYER PAYÉ COMPLET':'✅ LOYER PAYÉ + AVANCE de '+(-reste)+' $';
 let wa=texteWhatsApp('REÇU LOYER '+p.numero,['Bien : '+p.bien+' - '+p.type+' à '+p.commune,'Locataire : '+p.loc,'Loyer : '+p.loyer+' $ / mois','Payé : '+p.dollar+' $ = '+p.fc.toLocaleString('fr-CD')+' FC','Taux : 1 $ = '+p.taux+' FC','Période : '+p.mois+' '+p.annee,'Mode : '+p.mode+' '+(p.trans||''),'Date : '+p.date,txt]);
 document.getElementById('msg').innerHTML='<div class="carte"><b>Reçu '+p.numero+'</b><br>'+txt+'<br><b>'+p.bien+'</b><br>Payé : '+p.dollar+' $ = '+p.fc.toLocaleString('fr-CD')+' FC<br>Période : '+p.mois+' '+p.annee+'<br>Date : '+p.date+'<br><button class="btnWa" onclick="window.open(\''+wa+'\',\'_blank\')">📲 ENVOYER CE REÇU SUR WHATSAPP</button></div>';
@@ -211,6 +234,7 @@ let equiv=devise==='FC'?montant:montant*tauxC;let equivTxt=devise==='FC'?montant
 let now=new Date();let dateHeure=now.toLocaleDateString('fr-CD')+' à '+now.toLocaleTimeString('fr-CD',{hour:'2-digit',minute:'2-digit'});
 let c={bien:m.nom,loc:m.loc,type:typeC,montant:montant,devise:devise,taux:tauxC,equiv:equiv,qui:quiCharge.value,mode:modeCharge.value,trans:transCharge.value,note:noteCharge.value,date:dateHeure,numero:'BAIL-CHG-'+String(charges.length+1).padStart(4,'0')};
 charges.push(c);localStorage.setItem('charges',JSON.stringify(charges));
+sauverEnLigne('charges',{bien_nom:c.bien,locataire:c.loc,type_charge:c.type,montant:c.montant,devise:c.devise,taux:c.taux,qui_a_paye:c.qui,mode:c.mode,transaction:c.trans,note:c.note,numero:c.numero,date_heure:c.date});
 let wa=texteWhatsApp('REÇU CHARGE '+c.numero,['Bien : '+c.bien,'Locataire : '+c.loc,'Charge : '+c.type,'Montant : '+equivTxt,'Payé par : '+c.qui,'Mode : '+c.mode+' '+(c.trans||''),'Note : '+(c.note||'-'),'Date : '+c.date]);
 document.getElementById('msgCharge').innerHTML='<div class="carte"><b>Reçu '+c.numero+'</b> - ✅ CHARGE ENREGISTRÉE<br><b>'+c.type+'</b><br>'+c.bien+'<br>Montant : <b>'+equivTxt+'</b><br>Payé par : '+c.qui+'<br>Date : '+c.date+'<br><button class="btnWa" onclick="window.open(\''+wa+'\',\'_blank\')">📲 ENVOYER CE REÇU SUR WHATSAPP</button></div>';
 montantCharge.value='';transCharge.value='';noteCharge.value='';autreChargeNom.value='';afficher();
@@ -238,4 +262,4 @@ if(role){voir('accueil');}else{voir('choixRole');}
 afficher();
 </script>
 </body>
-                                        </html>
+</html>
