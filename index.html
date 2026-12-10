@@ -12,54 +12,92 @@ h1{color:#0b6b3a;text-align:center;font-size:26px;margin:10px 0 2px}
 .btn{display:block;background:#0b6b3a;color:#fff;padding:18px;margin:12px 0;border-radius:12px;font-size:20px;text-align:center;border:none;width:100%;cursor:pointer}
 .btn2{background:#f2a900;color:#000}.btn3{background:#fff;color:#0b6b3a;border:2px solid #0b6b3a}
 .retour{background:#ddd;color:#000;padding:10px;border-radius:10px;border:none;width:100%;font-size:16px;margin-top:10px}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box;background:#fff}
+input,select,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:17px;box-sizing:border-box;background:#fff}
 label{font-weight:bold;display:block;margin-top:10px}
 .carte{background:#fff;padding:14px;border-radius:12px;margin:10px 0;box-shadow:0 1px 4px #0001}
 .vert{color:#0b6b3a;font-weight:bold}.orange{color:#e67e00;font-weight:bold}.rouge{color:#c00;font-weight:bold}
 .petit{font-size:14px;color:#555}.boxAbo{border:2px solid #0b6b3a}.choisi{background:#e6f5ec}
+table{width:100%;font-size:15px}td{padding:4px 0}
 </style>
 </head>
 <body>
 <h1>BAILPRO RDC</h1>
 <p class="sous">Ton cahier de loyer, clair et en ordre.</p>
 
-<div id="accueil" class="page active">
+<div id="choixRole" class="page active">
+<h2>Qui es-tu ?</h2>
+<button class="btn" onclick="choisirRole('Propriétaire')">🏠 Je suis PROPRIÉTAIRE / BAILLEUR</button>
+<button class="btn btn2" onclick="choisirRole('Gérant')">🧑‍💼 Je suis GÉRANT / COURTIER</button>
+<button class="btn btn3" onclick="choisirRole('Locataire')">👤 Je suis LOCATAIRE</button>
+</div>
+
+<div id="accueil" class="page">
+<p id="bonjourRole" class="petit"></p>
+<div id="boutonsProp">
 <button class="btn" onclick="voir('maisons')">🏠 MES BIENS</button>
 <button class="btn btn2" onclick="voir('encaisser')">💰 ENCAISSER</button>
 <button class="btn btn3" onclick="voir('recus')">🧾 MES REÇUS</button>
 <button class="btn btn3" onclick="voir('abonnement')">⭐ MON ABONNEMENT</button>
-<p style="text-align:center">Vert = Payé • Orange = Bientôt • Rouge = En retard</p>
+</div>
+<div id="boutonsLoc" style="display:none">
+<button class="btn" onclick="voir('recus')">🧾 MES REÇUS</button>
+<button class="btn btn2" onclick="voir('maisons')">🏠 MA MAISON</button>
+</div>
+<button class="retour" onclick="changerRole()">Changer de rôle</button>
+<p style="text-align:center">Vert = Payé • Orange = Partiel • Rouge = Rien payé</p>
 <div id="alerteAbo"></div>
+<div id="resumeDettes"></div>
 </div>
 
-<!-- BIENS -->
 <div id="maisons" class="page">
 <h2>🏠 Mes biens</h2>
 <div id="listeMaisons"></div>
 <label>Quel type de bien ?</label>
 <select id="typeBien"><option>Chambre</option><option>Studio</option><option>Appartement</option><option>Maison</option><option>Parcelle</option><option>Boutique / Magasin</option><option>Bureau</option><option>Dépôt</option><option>Chambre d'hôtel</option></select>
-<label>Nom du bien - Ex : Maison Maluku 1</label><input id="nomMaison" placeholder="Ex : Maison Maluku 1">
-<label>Commune</label>
-<select id="commune"><option>Maluku</option><option>Nsele</option><option>Masina</option><option>Ndjili</option><option>Kimbanseke</option><option>Limete</option><option>Lemba</option><option>Matete</option><option>Kalamu</option><option>Bandalungwa</option><option>Kintambo</option><option>Ngaliema</option><option>Mont-Ngafula</option><option>Selembao</option><option>Makala</option><option>Ngiri-Ngiri</option><option>Bumbu</option><option>Kasa-Vubu</option><option>Kinshasa (Gombe)</option><option>Barumbu</option><option>Lingwala</option><option>Kinkole</option><option>Autre commune</option></select>
+<label>Nom du bien</label><input id="nomMaison" placeholder="Ex : Maison Maluku 1">
+<label>Commune - par ordre alphabétique</label>
+<select id="commune"><option>Bandalungwa</option><option>Barumbu</option><option>Bumbu</option><option>Gombe</option><option>Kalamu</option><option>Kasa-Vubu</option><option>Kimbanseke</option><option>Kinkole</option><option>Kintambo</option><option>Lemba</option><option>Limete</option><option>Lingwala</option><option>Makala</option><option>Maluku</option><option>Masina</option><option>Matete</option><option>Mont-Ngafula</option><option>Ndjili</option><option>Ngaliema</option><option>Ngiri-Ngiri</option><option>Nsele</option><option>Selembao</option><option>Autre commune</option></select>
 <label>Quartier</label><input id="quartier" placeholder="Ex : Quartier Kinkole">
 <label>Avenue + N°</label><input id="avenue" placeholder="Ex : Av. de la Paix, N° 12">
 <label>Nom du locataire</label><input id="locataire" placeholder="Ex : Maman Marie">
+<label>Téléphone du locataire</label><input id="telLoc" placeholder="Ex : 081...">
 <label>Loyer par mois - en DOLLARS</label><input id="loyerDollar" type="number" placeholder="Ex : 150">
-<p class="petit">À Kinshasa, le loyer est fixé en $. On écrira le taux du jour au moment du paiement.</p>
-<label>Caution convenue - si vous en avez décidé une (on n'impose rien)</label><input id="caution" placeholder="Ex : 300 $ ou 300 000 FC - ou laisser vide">
+<label>Caution convenue - si vous en avez décidé une (on n'impose rien)</label><input id="caution" placeholder="Ex : 300 $ ou vide">
+
+<label>--- CHARGES DU MOIS (en $) ---</label>
+<p class="petit">Mets 0 si il n'y a pas cette charge. C'est ce qui sera ajouté au loyer chaque mois.</p>
+<label>⚡ Électricité - SNEL / Prépayé / Groupe - en $</label><input id="chElec" type="number" value="0" placeholder="Ex : 20">
+<label>Qui paie l'électricité ?</label><select id="quiElec"><option>Locataire paie</option><option>Propriétaire paie</option><option>Partagé</option></select>
+<label>💧 Eau - REGIDESO - en $</label><input id="chEau" type="number" value="0" placeholder="Ex : 10">
+<label>Qui paie l'eau REGIDESO ?</label><select id="quiEau"><option>Locataire paie</option><option>Propriétaire paie</option><option>Partagé</option></select>
+<label>🧹 Entretien / Gardiennage - en $</label><input id="chEntretien" type="number" value="0" placeholder="Ex : 10">
+<label>Qui paie l'entretien ?</label><select id="quiEntretien"><option>Locataire paie</option><option>Propriétaire paie</option><option>Partagé</option></select>
+<label>🚽 Vidange fosse - en $</label><input id="chVidange" type="number" value="0" placeholder="Ex : 0">
+<label>🏛️ Taxe / Commune - en $</label><input id="chTaxe" type="number" value="0" placeholder="Ex : 0">
+<label>➕ Autre charge - Nom</label><input id="chAutreNom" placeholder="Ex : Internet, Antenne, Poubelle... ou vide">
+<label>➕ Autre charge - Montant en $</label><input id="chAutre" type="number" value="0" placeholder="Ex : 0">
+
+<label>--- ÉTAT DES LIEUX À L'ENTRÉE ---</label>
+<label>État général à l'entrée</label><select id="etatEntree"><option>Bon</option><option>Moyen</option><option>Mauvais</option></select>
+<label>Qu'est-ce qui est déjà abîmé / à noter ?</label><textarea id="detailEtat" placeholder="Ex : Fenêtre chambre cassée, peinture salon à refaire..."></textarea>
+<label>Compteur eau à l'entrée</label><input id="eauEntree" placeholder="Ex : 1234">
+<label>Compteur électricité à l'entrée</label><input id="elecEntree" placeholder="Ex : 5678">
+<label>--- AVERTISSEMENT DE DÉPART (si déjà donné) ---</label>
+<label>Date de l'avertissement</label><input id="avertDebut" type="date">
+<label>Date de fin de l'avertissement</label><input id="avertFin" type="date">
 <button class="btn" onclick="ajouterMaison()">+ AJOUTER LE BIEN</button>
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- ENCAISSER -->
 <div id="encaisser" class="page">
 <h2>💰 Encaisser</h2>
-<label>Quel bien ?</label><select id="choixMaison"></select>
-<label>Montant payé - en DOLLARS</label><input id="montantDollar" type="number" placeholder="Ex : 150">
-<label>Taux du jour - 1 $ = combien de FC ?</label><input id="taux" type="number" value="2850" placeholder="Ex : 2850">
+<label>Quel bien ?</label><select id="choixMaison" onchange="majDette()"></select>
+<div id="infoDette" class="carte"></div>
+<label>Montant payé - en DOLLARS</label><input id="montantDollar" type="number" placeholder="Ex : 100">
+<label>Taux du jour - 1 $ = combien de FC ?</label><input id="taux" type="number" value="2850">
 <div id="calculFC" class="carte petit"></div>
 <label>Mois payé</label><select id="mois"><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option><option>Juillet</option><option>Août</option><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option></select>
-<label>Année payée</label><select id="annee"><option>2025</option><option selected>2026</option><option>2027</option><option>2028</option></select>
+<label>Année payée</label><select id="annee"></select>
 <label>Comment il a payé ?</label><select id="mode"><option>Cash $</option><option>Cash FC</option><option>M-Pesa</option><option>Orange Money</option><option>Airtel Money</option><option>Virement</option></select>
 <label>Numéro de transaction (si Mobile Money)</label><input id="trans" placeholder="Ex : MP123456 - ou vide si Cash">
 <button class="btn btn2" onclick="encaisser()">✅ ENREGISTRER LE PAIEMENT</button>
@@ -67,17 +105,15 @@ label{font-weight:bold;display:block;margin-top:10px}
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- RECUS -->
 <div id="recus" class="page">
 <h2>🧾 Mes reçus</h2>
 <div id="listeRecus"></div>
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
 
-<!-- ABONNEMENT -->
 <div id="abonnement" class="page">
 <h2>⭐ Mon abonnement</h2>
-<p class="petit">Le locataire ne paie jamais. C'est le propriétaire / gérant qui paie pour gérer ses biens. Essai gratuit, puis abonnement par Mobile Money.</p>
+<p class="petit">Le locataire ne paie jamais. C'est le propriétaire / gérant qui paie pour gérer ses biens.</p>
 <div id="listeAbo"></div>
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
@@ -85,45 +121,68 @@ label{font-weight:bold;display:block;margin-top:10px}
 <script>
 let maisons=JSON.parse(localStorage.getItem('maisons')||'[]');
 let paiements=JSON.parse(localStorage.getItem('paiements')||'[]');
+let role=localStorage.getItem('role')||'';
 let abo=localStorage.getItem('abo')||'';
+let anneeSel=document.getElementById('annee');let opt='';
+for(let a=2024;a<=2050;a++){opt+='<option '+(a===2026?'selected':'')+'>'+a+'</option>';}anneeSel.innerHTML=opt;
 let formules=[
 {n:'DÉCOUVERTE',biens:'1 bien',essai:21,prix:'10 000 FC (~4 $)',desc:'Pour 1 chambre ou 1 maison'},
 {n:'FAMILLE',biens:'2 à 5 biens',essai:21,prix:'25 000 FC (~10 $)',desc:'Pour un propriétaire avec quelques maisons'},
 {n:'GÉRANT',biens:'6 à 10 biens',essai:15,prix:'45 000 FC (~18 $)',desc:'Pour courtier / gérant indépendant'},
 {n:'AGENCE',biens:'11 à 20 biens',essai:14,prix:'80 000 FC (~32 $)',desc:'Pour agence, grande gérance'},
 ];
+function choisirRole(r){role=r;localStorage.setItem('role',r);voir('accueil');}
+function changerRole(){localStorage.removeItem('role');role='';voir('choixRole');}
 function voir(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');afficher();}
+function totalCharges(m){return (parseFloat(m.chElec||0)+parseFloat(m.chEau||0)+parseFloat(m.chEntretien||0)+parseFloat(m.chVidange||0)+parseFloat(m.chTaxe||0)+parseFloat(m.chAutre||0));}
+function totalDu(m){return m.loyerDollar+totalCharges(m);}
 function ajouterMaison(){
 let lim=abo==='DÉCOUVERTE'?1:abo==='FAMILLE'?5:abo==='GÉRANT'?10:abo==='AGENCE'?20:999;
-if(maisons.length>=lim){alert('Tu as atteint la limite de ta formule '+abo+'. Va dans MON ABONNEMENT pour passer à la formule suivante.');voir('abonnement');return;}
-let m={type:typeBien.value,nom:nomMaison.value,commune:commune.value,quartier:quartier.value,avenue:avenue.value,loc:locataire.value,loyerDollar:loyerDollar.value,caution:caution.value};
+if(maisons.length>=lim){alert('Tu as atteint la limite de ta formule '+abo+'. Va dans MON ABONNEMENT.');voir('abonnement');return;}
+let m={type:typeBien.value,nom:nomMaison.value,commune:commune.value,quartier:quartier.value,avenue:avenue.value,loc:locataire.value,tel:telLoc.value,loyerDollar:parseFloat(loyerDollar.value||0),caution:caution.value,
+chElec:parseFloat(chElec.value||0),quiElec:quiElec.value,chEau:parseFloat(chEau.value||0),quiEau:quiEau.value,chEntretien:parseFloat(chEntretien.value||0),quiEntretien:quiEntretien.value,chVidange:parseFloat(chVidange.value||0),chTaxe:parseFloat(chTaxe.value||0),chAutreNom:chAutreNom.value,chAutre:parseFloat(chAutre.value||0),
+etatEntree:etatEntree.value,detailEtat:detailEtat.value,eau:eauEntree.value,elec:elecEntree.value,avertDebut:avertDebut.value,avertFin:avertFin.value};
 if(!m.nom||!m.loyerDollar){alert('Écris au moins le nom du bien et le loyer en $');return;}
 maisons.push(m);localStorage.setItem('maisons',JSON.stringify(maisons));
-nomMaison.value='';quartier.value='';avenue.value='';locataire.value='';loyerDollar.value='';caution.value='';
-alert('Bien ajouté !');afficher();
+['nomMaison','quartier','avenue','locataire','telLoc','loyerDollar','caution','chElec','chEau','chEntretien','chVidange','chTaxe','chAutreNom','chAutre','detailEtat','eauEntree','elecEntree','avertDebut','avertFin'].forEach(i=>document.getElementById(i).value='');
+alert('Bien ajouté ! Total à payer chaque mois : '+totalDu(m)+' $ (loyer + charges)');afficher();
 }
-function calc(){let d=parseFloat(montantDollar.value||0);let t=parseFloat(taux.value||0);let fc=d*t;document.getElementById('calculFC').innerHTML='Tu vas encaisser : <b>'+d+' $</b> = <b>'+fc.toLocaleString('fr-CD')+' FC</b> au taux de 1 $ = '+t+' FC';}
+function totalPaye(bien,mois,annee){return paiements.filter(p=>p.bien===bien&&p.mois===mois&&p.annee==annee).reduce((s,p)=>s+p.dollar,0);}
+function majDette(){
+let m=maisons[choixMaison.value];if(!m)return;
+let du=totalDu(m);let paye=totalPaye(m.nom,mois.value,annee.value);let reste=du-paye;
+let statut=reste<=0?'✅ PAYÉ - Avance : '+(paye-du)+' $':paye===0?'🔴 RIEN PAYÉ - Dette totale : '+reste+' $':'🟠 PARTIEL - Déjà payé '+paye+' $, il reste '+reste+' $';
+document.getElementById('infoDette').innerHTML='<b>'+m.nom+' - '+mois.value+' '+annee.value+'</b><br><table><tr><td>Loyer</td><td><b>'+m.loyerDollar+' $</b></td></tr><tr><td>⚡ Électricité ('+m.quiElec+')</td><td>'+m.chElec+' $</td></tr><tr><td>💧 REGIDESO ('+m.quiEau+')</td><td>'+m.chEau+' $</td></tr><tr><td>🧹 Entretien ('+m.quiEntretien+')</td><td>'+m.chEntretien+' $</td></tr><tr><td>🚽 Vidange</td><td>'+m.chVidange+' $</td></tr><tr><td>🏛️ Taxe</td><td>'+m.chTaxe+' $</td></tr>'+(m.chAutre?'<tr><td>➕ '+(m.chAutreNom||'Autre')+'</td><td>'+m.chAutre+' $</td></tr>':'')+'<tr><td><b>Total à payer</b></td><td><b>'+du+' $</b></td></tr></table>'+statut;
+}
+mois.addEventListener('change',majDette);annee.addEventListener('change',majDette);
+function calc(){let d=parseFloat(montantDollar.value||0);let t=parseFloat(taux.value||0);document.getElementById('calculFC').innerHTML='Tu vas encaisser : <b>'+d+' $</b> = <b>'+(d*t).toLocaleString('fr-CD')+' FC</b> au taux de 1 $ = '+t+' FC';}
 montantDollar.addEventListener('input',calc);taux.addEventListener('input',calc);
 function encaisser(){
-let idx=choixMaison.value;let m=maisons[idx];
-if(!m){alert('Ajoute d’abord un bien');return;}
+let m=maisons[choixMaison.value];if(!m){alert('Ajoute d’abord un bien');return;}
 let d=parseFloat(montantDollar.value||0);let t=parseFloat(taux.value||0);
-if(!d){alert('Écris le montant en $');return;}
-let p={bien:m.nom,type:m.type,commune:m.commune,loc:m.loc,dollar:d,taux:t,fc:d*t,mois:mois.value,annee:annee.value,mode:mode.value,trans:trans.value,date:new Date().toLocaleDateString('fr-CD'),numero:'BAIL-'+String(paiements.length+1).padStart(4,'0')};
+let du=totalDu(m);let avant=totalPaye(m.nom,mois.value,annee.value);let apres=avant+d;let reste=du-apres;
+let p={bien:m.nom,type:m.type,commune:m.commune,loc:m.loc,dollar:d,taux:t,fc:d*t,mois:mois.value,annee:annee.value,mode:mode.value,trans:trans.value,date:new Date().toLocaleDateString('fr-CD'),numero:'BAIL-'+String(paiements.length+1).padStart(4,'0'),reste:reste,du:du,loyer:m.loyerDollar,chElec:m.chElec,chEau:m.chEau,chEntretien:m.chEntretien,chVidange:m.chVidange,chTaxe:m.chTaxe,chAutreNom:m.chAutreNom,chAutre:m.chAutre};
 paiements.push(p);localStorage.setItem('paiements',JSON.stringify(paiements));
-document.getElementById('msg').innerHTML='<div class="carte"><b class="vert">✅ PAYÉ - Reçu '+p.numero+'</b><br><b>'+p.bien+'</b> - '+p.type+' à '+p.commune+'<br>Locataire : '+p.loc+'<br><b>Loyer payé : '+p.dollar+' $</b><br>Taux du jour : 1 $ = '+p.taux+' FC<br><b>Équivalent : '+p.fc.toLocaleString('fr-CD')+' FC</b><br>Période : '+p.mois+' '+p.annee+'<br>'+p.mode+' '+(p.trans||'')+'<br>Date : '+p.date+'</div>';
-montantDollar.value='';trans.value='';afficher();
+let txt=reste>0?'🟠 PARTIEL - Il reste '+reste+' $ de dette pour '+p.mois+' '+p.annee:reste===0?'✅ PAYÉ COMPLET - '+p.mois+' '+p.annee:'✅ PAYÉ + AVANCE de '+(-reste)+' $ pour le mois prochain';
+document.getElementById('msg').innerHTML='<div class="carte"><b>Reçu '+p.numero+'</b><br>'+txt+'<br><b>'+p.bien+'</b><br>Total du mois : '+p.du+' $ (loyer '+p.loyer+' $ + charges)<br>Payé ce coup-ci : '+p.dollar+' $ = '+p.fc.toLocaleString('fr-CD')+' FC<br>Taux : 1 $ = '+p.taux+' FC<br>Période : '+p.mois+' '+p.annee+'</div>';
+montantDollar.value='';trans.value='';afficher();majDette();
 }
 function choisirAbo(n){abo=n;localStorage.setItem('abo',n);alert('Formule '+n+' choisie. Essai gratuit lancé !');afficher();}
 function afficher(){
-listeMaisons.innerHTML=maisons.length?maisons.map(m=>'<div class="carte"><b>'+m.nom+'</b> - '+m.type+'<br>'+m.commune+', '+m.quartier+'<br>'+m.avenue+'<br>Locataire : '+m.loc+'<br><b>Loyer : '+m.loyerDollar+' $ / mois</b><br>Caution notée : '+(m.caution||'—')+'</div>').join(''):'<p>Aucun bien pour le moment.</p>';
-choixMaison.innerHTML=maisons.map((m,i)=>'<option value="'+i+'">'+m.nom+' - '+m.loyerDollar+' $</option>').join('');
-listeRecus.innerHTML=paiements.length?paiements.slice().reverse().map(p=>'<div class="carte"><b>REÇU '+p.numero+'</b> - <span class="vert">PAYÉ</span><br><b>'+p.bien+'</b> - '+p.type+' à '+p.commune+'<br>Locataire : '+p.loc+'<br><b>Montant : '+p.dollar+' $ = '+p.fc.toLocaleString('fr-CD')+' FC</b><br>Taux du jour : 1 $ = '+p.taux+' FC<br>Période : '+p.mois+' '+p.annee+'<br>'+p.mode+' '+(p.trans||'')+'<br>Date de paiement : '+p.date+'<br><button onclick="alert(\'Fais une capture d’écran de ce reçu et envoie-la sur WhatsApp\')">📤 Envoyer sur WhatsApp</button></div>').join(''):'<p>Aucun reçu pour le moment.</p>';
+if(role){document.getElementById('bonjourRole').innerHTML='Tu es : <b>'+role+'</b> - Tu as '+maisons.length+' bien(s)';
+document.getElementById('boutonsProp').style.display=role==='Locataire'?'none':'block';
+document.getElementById('boutonsLoc').style.display=role==='Locataire'?'block':'none';}
+listeMaisons.innerHTML=maisons.length?maisons.map(m=>'<div class="carte"><b>'+m.nom+'</b> - '+m.type+'<br>'+m.commune+', '+m.quartier+'<br>'+m.avenue+'<br>Locataire : '+m.loc+' ('+m.tel+')<br><b>Loyer : '+m.loyerDollar+' $</b><br><b>Charges : '+totalCharges(m)+' $ / mois</b> - Élec '+m.chElec+' $ ('+m.quiElec+') | REGIDESO '+m.chEau+' $ ('+m.quiEau+') | Entretien '+m.chEntretien+' $ ('+m.quiEntretien+') | Vidange '+m.chVidange+' $ | Taxe '+m.chTaxe+' $'+(m.chAutre?' | '+(m.chAutreNom||'Autre')+' '+m.chAutre+' $':'')+'<br><b>Total à payer chaque mois : '+totalDu(m)+' $</b><br>Caution notée : '+(m.caution||'—')+'<br><b>État des lieux entrée :</b> '+m.etatEntree+' - '+(m.detailEtat||'Rien à signaler')+'<br>Eau : '+(m.eau||'—')+' | Élec : '+(m.elec||'—')+'<br>'+(m.avertDebut?'<span class="orange">Avertissement de départ : du '+m.avertDebut+' au '+m.avertFin+'</span>':'')+'</div>').join(''):'<p>Aucun bien pour le moment.</p>';
+choixMaison.innerHTML=maisons.map((m,i)=>'<option value="'+i+'">'+m.nom+' - Total '+totalDu(m)+' $</option>').join('');
+let dettes='';maisons.forEach(m=>{let paye=totalPaye(m.nom,mois.value,annee.value);let reste=totalDu(m)-paye;if(reste>0)dettes+='<div class="carte">🔴 <b>'+m.nom+'</b> - '+mois.value+' '+annee.value+' : il reste <b>'+reste+' $</b> (loyer + charges)</div>';});
+document.getElementById('resumeDettes').innerHTML=dettes||'<div class="carte vert">✅ Aucune dette ce mois-ci</div>';
+listeRecus.innerHTML=paiements.length?paiements.slice().reverse().map(p=>'<div class="carte"><b>REÇU '+p.numero+'</b><br><b>'+p.bien+'</b> - '+p.type+' à '+p.commune+'<br>Locataire : '+p.loc+'<br>Total du mois : <b>'+p.du+' $</b> (Loyer '+p.loyer+' $ + Élec '+p.chElec+' $ + REGIDESO '+p.chEau+' $ + Entretien '+p.chEntretien+' $ + Vidange '+p.chVidange+' $ + Taxe '+p.chTaxe+' $'+(p.chAutre?' + '+(p.chAutreNom||'Autre')+' '+p.chAutre+' $':'')+')<br><b>Payé ce coup-ci : '+p.dollar+' $ = '+p.fc.toLocaleString('fr-CD')+' FC</b><br>Taux : 1 $ = '+p.taux+' FC<br>Période : '+p.mois+' '+p.annee+'<br>'+p.mode+' '+(p.trans||'')+'<br>Date : '+p.date+'<br><b>'+(p.reste>0?'Il restait '+p.reste+' $ de dette':p.reste===0?'Payé complet':'Avance de '+(-p.reste)+' $')+'</b><br><button onclick="alert(\'Fais une capture d’écran de ce reçu et envoie-la sur WhatsApp\')">📤 Envoyer sur WhatsApp</button></div>').join(''):'<p>Aucun reçu pour le moment.</p>';
 listeAbo.innerHTML=formules.map(f=>'<div class="carte boxAbo '+(abo===f.n?'choisi':'')+'"><b>'+f.n+' - '+f.biens+'</b><br>'+f.desc+'<br>Essai gratuit : <b>'+f.essai+' jours</b><br>Prix après essai : <b>'+f.prix+' / mois</b><br>'+(abo===f.n?'<span class="vert">✅ Ta formule actuelle</span>':'<button class="btn" onclick="choisirAbo(\''+f.n+'\')">Choisir '+f.n+'</button>')+'</div>').join('');
 document.getElementById('alerteAbo').innerHTML=abo?'<div class="carte">Ta formule : <b>'+abo+'</b> - Tu as '+maisons.length+' bien(s)</div>':'<div class="carte orange">Choisis ta formule dans MON ABONNEMENT pour commencer ton essai gratuit.</div>';
-calc();
+calc();majDette();
 }
+if(role){voir('accueil');}else{voir('choixRole');}
 afficher();
 </script>
 </body>
-</html>
+  </html>
