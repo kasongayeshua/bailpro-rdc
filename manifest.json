@@ -1,0 +1,11 @@
+{
+  "name": "BAILPRO RDC",
+  "short_name": "BAILPRO",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b6b3a",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
