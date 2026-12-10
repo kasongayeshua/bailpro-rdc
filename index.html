@@ -27,7 +27,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <body>
 <h1>BAILPRO RDC</h1>
 <p class="sous">Ton cahier de loyer, clair et en ordre.</p>
-<p id="statutSupa" class="petit" style="text-align:center">Connexion en ligne : vérification...</p>
+<p id="statutSupa" class="petit" style="text-align:center">Sauvegarde : dans le téléphone + en ligne quand internet marche.</p>
 
 <div id="choixRole" class="page active">
 <h2>Qui es-tu ?</h2>
@@ -101,7 +101,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 
 <div id="charges" class="page">
 <h2>🧾 Encaisser une charge</h2>
-<p class="petit">Chaque charge est à part, libre. Tu choisis le type, le montant, la devise. L'app note la date et l'heure toute seule et te donne le reçu 【entity-WhatsApp¦canonical_name=WhatsApp】.</p>
+<p class="petit">Chaque charge est à part, libre. Tu choisis le type, le montant, la devise. L'app note la date et l'heure toute seule et te donne le reçu WhatsApp.</p>
 <label>Quel bien ?</label><select id="choixMaisonCharge"></select>
 <label>Quel type de charge ? - Fais défiler</label>
 <select id="typeCharge">
@@ -128,7 +128,7 @@ label{font-weight:bold;display:block;margin-top:10px}
 <label>Comment il a payé ?</label><select id="modeCharge"><option>Cash</option><option>M-Pesa</option><option>Orange Money</option><option>Airtel Money</option><option>Virement</option></select>
 <label>Numéro de transaction (si Mobile Money)</label><input id="transCharge" placeholder="Ex : MP123456 - ou vide">
 <label>Petite note - optionnel</label><input id="noteCharge" placeholder="Ex : Facture SNEL de Janvier, vidange du 12/01...">
-<button class="btn" style="background:#0077b6" onclick="encaisserCharge()">✅ ENREGISTRER LA CHARGE + REÇU 【entity-WHATSAPP¦canonical_name=WhatsApp】</button>
+<button class="btn" style="background:#0077b6" onclick="encaisserCharge()">✅ ENREGISTRER LA CHARGE + REÇU WHATSAPP</button>
 <div id="msgCharge"></div>
 <button class="retour" onclick="voir('accueil')">← Retour</button>
 </div>
@@ -149,24 +149,25 @@ label{font-weight:bold;display:block;margin-top:10px}
 </div>
 
 <script>
-// ===== SUPABASE - BAILPRO RDC =====
+// ===== BOUTONS D'ABORD, SUPABASE APRES - NE BLOQUE PLUS =====
 const SUPABASE_URL = "https://cfsrnhsmiqoyhuzxfiiv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_eNEgulxl8YRywhwSoTgaDA_AjCUolHz";
 let sb = null;
-try{
-  if(window.supabase){
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    document.getElementById('statutSupa').innerHTML = "✅ Sauvegarde en ligne activée";
-    document.getElementById('statutSupa').style.color = "#0b6b3a";
-  }
-}catch(e){
-  document.getElementById('statutSupa').innerHTML = "⚠️ Sauvegarde en ligne non connectée, gardé dans le téléphone.";
+function initSupa(){
+  try{
+    if(window.supabase){
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      let s=document.getElementById('statutSupa');
+      if(s){ s.innerHTML="✅ Sauvegarde en ligne activée"; s.style.color="#0b6b3a"; }
+    }
+  }catch(e){ /* on continue sans en ligne, tout reste dans le téléphone */ }
 }
 async function sauverEnLigne(table, data){
   if(!sb) return;
-  try{ await sb.from(table).insert([data]); }catch(e){ console.log("Hors ligne, gardé dans le téléphone", e); }
+  try{ await sb.from(table).insert([data]); }catch(e){}
 }
-// ===== FIN SUPABASE =====
+// On lance Supabase après, sans bloquer les boutons
+setTimeout(initSupa, 500);
 
 let maisons=JSON.parse(localStorage.getItem('maisons')||'[]');
 let paiements=JSON.parse(localStorage.getItem('paiements')||'[]');
@@ -192,7 +193,7 @@ if(!m.nom||!m.loyerDollar){alert('Écris au moins le nom du bien et le loyer en 
 maisons.push(m);localStorage.setItem('maisons',JSON.stringify(maisons));
 sauverEnLigne('biens',{nom:m.nom,type_bien:m.type,commune:m.commune,quartier:m.quartier,avenue:m.avenue,locataire:m.loc,tel_locataire:m.tel,loyer_dollar:m.loyerDollar,caution:m.caution,etat_entree:m.etatEntree,detail_etat:m.detailEtat,eau_entree:m.eau,elec_entree:m.elec,avert_debut:m.avertDebut||null,avert_fin:m.avertFin||null});
 ['nomMaison','quartier','avenue','locataire','telLoc','loyerDollar','caution','detailEtat','eauEntree','elecEntree','avertDebut','avertFin'].forEach(i=>document.getElementById(i).value='');
-alert('Bien ajouté ! Loyer seul : '+m.loyerDollar+' $ / mois. Les charges seront enregistrées à part. Sauvegarde en ligne envoyée.');afficher();
+alert('Bien ajouté ! Loyer seul : '+m.loyerDollar+' $ / mois. Les charges seront enregistrées à part.');afficher();
 }
 function totalPaye(bien,mois,annee){return paiements.filter(p=>p.bien===bien&&p.mois===mois&&p.annee==annee).reduce((s,p)=>s+p.dollar,0);}
 function majDette(){
@@ -258,4 +259,4 @@ if(role){voir('accueil');}else{voir('choixRole');}
 afficher();
 </script>
 </body>
-                                                                                                                                                          </html>
+</html>
